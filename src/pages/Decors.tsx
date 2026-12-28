@@ -5,10 +5,35 @@ import type { GalleryItem } from '../components/DecorDialog'
 import Photo from '../components/Photo'
 import { events } from '../site'
 
+/** 1, 2 ou 3 colonnes selon la largeur de l’écran. */
+function useColumnCount(max: number) {
+  const read = () => Math.min(max, innerWidth >= 1024 ? 3 : innerWidth >= 640 ? 2 : 1)
+  const [count, setCount] = useState(read)
+  useEffect(() => {
+    const update = () => setCount(read())
+    update()
+    addEventListener('resize', update)
+    return () => removeEventListener('resize', update)
+  }, [max])
+  return count
+}
+
+/** Range chaque photo dans la colonne la plus courte, pour des bas de colonnes alignés. */
+function toColumns(items: GalleryItem[], count: number) {
+  const columns = Array.from({ length: count }, () => ({ height: 0, entries: [] as { item: GalleryItem; index: number }[] }))
+  items.forEach((item, index) => {
+    const shortest = columns.reduce((a, b) => (b.height < a.height - 0.01 ? b : a))
+    shortest.entries.push({ item, index })
+    shortest.height += item.decor.height / item.decor.width + 0.2
+  })
+  return columns.map((c) => c.entries)
+}
+
 export default function Decors() {
   const { slug } = useParams()
   const [open, setOpen] = useState<number | null>(null)
   const event = events.find((e) => e.slug === slug)
+  const columnCount = useColumnCount(event ? 2 : 3)
 
   useEffect(() => {
     setOpen(null)
@@ -52,25 +77,29 @@ export default function Decors() {
       </div>
 
       <div className="wrap pt-10 pb-20 lg:pb-28">
-        <ul className={`gap-x-6 sm:columns-2 lg:gap-x-10 ${event ? '' : 'lg:columns-3'}`}>
-          {items.map(({ decor, event: name }, i) => (
-            <li key={decor.photo} className="mb-10 break-inside-avoid">
-              <button type="button" onClick={() => setOpen(i)} className="group block w-full text-left">
-                <span className="block overflow-hidden">
-                  <Photo
-                    decor={decor}
-                    sizes={event ? '(min-width: 640px) 48vw, 94vw' : '(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 94vw'}
-                    className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
-                </span>
-                <span className="mt-3 block font-serif text-2xl leading-tight underline-offset-4 group-hover:underline">
-                  {decor.title}
-                </span>
-                {!event && <span className="mt-0.5 block text-ink/80">{name}</span>}
-              </button>
-            </li>
+        <div className="flex gap-6 lg:gap-10">
+          {toColumns(items, columnCount).map((column, c) => (
+            <ul key={c} className="min-w-0 flex-1">
+              {column.map(({ item: { decor, event: name }, index }) => (
+                <li key={decor.photo} className="mb-10">
+                  <button type="button" onClick={() => setOpen(index)} className="group block w-full text-left">
+                    <span className="block overflow-hidden">
+                      <Photo
+                        decor={decor}
+                        sizes={event ? '(min-width: 640px) 48vw, 94vw' : '(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 94vw'}
+                        className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </span>
+                    <span className="mt-3 block font-serif text-2xl leading-tight underline-offset-4 group-hover:underline">
+                      {decor.title}
+                    </span>
+                    {!event && <span className="mt-0.5 block text-ink/80">{name}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
+        </div>
         <p className="max-w-[60ch] text-ink/80">
           Ces photos sont des inspirations : votre décor est composé pour votre lieu, votre date et votre budget.
         </p>
