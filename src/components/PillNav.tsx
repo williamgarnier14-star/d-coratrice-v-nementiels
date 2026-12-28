@@ -1,16 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { gsap, reducedMotion } from '../lib/gsap'
 
 const items = [
   { label: 'Accueil', target: 'accueil' },
   { label: 'À propos', target: 'a-propos' },
-  { label: 'Services', target: 'services' },
+  { label: 'Décors', target: 'decors' },
   { label: 'Contact', target: 'contact' },
 ]
 
-function goTo(e: MouseEvent, target: string) {
-  e.preventDefault()
+type GoTo = (e: MouseEvent, target: string) => void
+
+function scrollToSection(target: string) {
   const y = target === 'accueil' ? 0 : `#${target}`
   gsap.to(window, {
     scrollTo: { y, autoKill: true },
@@ -22,7 +24,7 @@ function goTo(e: MouseEvent, target: string) {
   document.getElementById(target)?.focus({ preventScroll: true })
 }
 
-function Pill({ label, target }: (typeof items)[number]) {
+function Pill({ label, target, goTo }: (typeof items)[number] & { goTo: GoTo }) {
   const ref = useRef<HTMLAnchorElement>(null)
   const timeline = useRef<gsap.core.Timeline>(null)
 
@@ -50,9 +52,9 @@ function Pill({ label, target }: (typeof items)[number]) {
       onMouseLeave={leave}
       onFocus={enter}
       onBlur={leave}
-      className="relative isolate flex h-10 shrink-0 items-center overflow-hidden rounded-[50px] bg-[#f0f0f0] px-6 py-2 text-black"
+      className="relative isolate flex h-10 shrink-0 items-center overflow-hidden rounded-[50px] bg-blush px-6 py-2 text-forest"
     >
-      <span className="circle absolute bottom-0 left-1/2 -z-10 aspect-square w-full rounded-full bg-black" />
+      <span className="circle absolute bottom-0 left-1/2 -z-10 aspect-square w-full rounded-full bg-forest" />
       <span className="relative block overflow-hidden whitespace-nowrap">
         <span className="label block">{label}</span>
         <span className="label-hover absolute inset-0 text-white" aria-hidden="true">
@@ -68,6 +70,14 @@ export default function PillNav() {
   const logoRef = useRef<HTMLAnchorElement>(null)
   const flowerRef = useRef<SVGSVGElement>(null)
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  const goTo: GoTo = (e, target) => {
+    e.preventDefault()
+    if (pathname === '/') scrollToSection(target)
+    else navigate('/', { state: { target } })
+  }
 
   useLayoutEffect(() => {
     if (reducedMotion()) return
@@ -116,16 +126,16 @@ export default function PillNav() {
           goTo(e, 'accueil')
         }}
         onMouseEnter={spin}
-        className="grid size-12 shrink-0 place-items-center rounded-full bg-black"
+        className="grid size-12 shrink-0 place-items-center rounded-full bg-forest"
       >
         <svg ref={flowerRef} viewBox="8 8 32 32" className="size-7 fill-white" aria-hidden="true">
           <path d="M24 24c-7-3-8-14 0-14s7 11 0 14Zm0 0c3-7 14-8 14 0s-11 7-14 0Zm0 0c7 3 8 14 0 14s-7-11 0-14Zm0 0c-3 7-14 8-14 0s11-7 14 0Z" />
         </svg>
       </a>
 
-      <div className="nav-items hidden h-12 items-center gap-1 overflow-hidden rounded-[50px] bg-black p-1 md:flex">
+      <div className="nav-items hidden h-12 items-center gap-1 overflow-hidden rounded-[50px] bg-forest p-1 md:flex">
         {items.map((item) => (
-          <Pill key={item.target} {...item} />
+          <Pill key={item.target} {...item} goTo={goTo} />
         ))}
       </div>
 
@@ -135,7 +145,7 @@ export default function PillNav() {
         aria-controls="menu-mobile"
         aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
         onClick={() => setOpen(!open)}
-        className="relative size-12 rounded-full bg-black md:hidden"
+        className="relative size-12 rounded-full bg-forest md:hidden"
       >
         <span className={`${line} top-[19px] ${open ? 'translate-y-1 rotate-45' : ''}`} />
         <span className={`${line} top-[27px] ${open ? '-translate-y-1 -rotate-45' : ''}`} />
@@ -143,7 +153,7 @@ export default function PillNav() {
 
       <div
         id="menu-mobile"
-        className={`absolute inset-x-0 top-14 flex flex-col gap-1 rounded-[28px] bg-black p-1 transition-[opacity,translate,visibility] duration-200 md:hidden ${
+        className={`absolute inset-x-0 top-14 flex flex-col gap-1 rounded-[28px] bg-forest p-1 transition-[opacity,translate,visibility] duration-200 md:hidden ${
           open ? 'visible opacity-100' : 'invisible -translate-y-2 opacity-0'
         }`}
       >
@@ -155,7 +165,7 @@ export default function PillNav() {
               setOpen(false)
               goTo(e, target)
             }}
-            className="flex min-h-12 items-center rounded-[50px] bg-[#f0f0f0] px-6 text-black active:bg-black active:text-white"
+            className="flex min-h-12 items-center rounded-[50px] bg-blush px-6 text-forest active:bg-forest active:text-white"
           >
             {label}
           </a>

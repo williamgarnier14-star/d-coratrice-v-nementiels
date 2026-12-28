@@ -1,26 +1,17 @@
-import Contact from './components/Contact'
-import GlassPanel from './components/GlassPanel'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import EventPage from './components/EventPage'
+import Home from './components/Home'
 import PillNav from './components/PillNav'
-import ScrollFloat from './components/ScrollFloat'
-import ScrollVideo from './components/ScrollVideo'
-import Services from './components/Services'
-import { VIDEO_ORIGIN, VIDEO_SRC } from './site'
 
 export default function App() {
   return (
-    <>
-      <ScrollVideo src={VIDEO_SRC} fallbackSrc={VIDEO_ORIGIN} />
+    <BrowserRouter>
       <PillNav />
-      <main>
-        <div id="accueil" style={{ position: 'relative', height: '350vh' }}>
-          <ScrollFloat intro="Décoratrice événementielle pour vos mariages, fêtes et réceptions">
-            {'Place à\nla fête'}
-          </ScrollFloat>
-          <GlassPanel />
-        </div>
-        <Services />
-        <Contact />
-      </main>
-    </>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/decors/:slug/:position?" element={<EventPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }

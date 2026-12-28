@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { occasions, site } from '../site'
+import { useLocation } from 'react-router-dom'
+import { events, site } from '../site'
+import type { HomeState } from './Home'
 
 export default function Contact() {
+  const { state } = useLocation() as { state: HomeState }
   const [message, setMessage] = useState('')
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -27,10 +30,10 @@ export default function Contact() {
       aria-labelledby="titre-contact"
       className="relative z-20 flex min-h-svh flex-col justify-end px-4 pt-28 pb-8 outline-none md:px-8"
     >
-      <div className="glass mx-auto w-full max-w-[1250px] p-5 md:p-10 lg:p-14" style={{ backgroundColor: 'rgb(0 0 0 / 0.5)' }}>
+      <div className="glass mx-auto w-full max-w-[1250px] p-5 md:p-10 lg:p-14" style={{ backgroundColor: 'rgb(8 30 22 / 0.72)' }}>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
-            <h2 id="titre-contact" className="font-serif text-5xl leading-none tracking-tight lg:text-7xl">
+            <h2 id="titre-contact" className="font-serif text-5xl leading-none tracking-tight text-blush lg:text-7xl">
               Parlons de votre fête
             </h2>
             <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-white/85">
@@ -49,8 +52,8 @@ export default function Contact() {
             </label>
             <label className="grid min-w-0 gap-2">
               Occasion
-              <select className="field" name="occasion">
-                {[...occasions, 'Autre'].map((o) => (
+              <select className="field" name="occasion" defaultValue={state?.occasion}>
+                {[...events.map((e) => e.name), 'Autre'].map((o) => (
                   <option key={o}>{o}</option>
                 ))}
               </select>
@@ -61,11 +64,11 @@ export default function Contact() {
             </label>
             <label className="grid min-w-0 gap-2 sm:col-span-2">
               Votre projet
-              <textarea className="field" name="projet" rows={4} maxLength={1200} required />
+              <textarea className="field" name="projet" rows={4} maxLength={1200} required defaultValue={state?.decor && `Le décor « ${state.decor} » me plaît. `} />
             </label>
             <button
               type="submit"
-              className="min-h-12 rounded-[50px] bg-white px-8 font-semibold text-black transition-colors hover:bg-black hover:text-white sm:col-span-2 sm:justify-self-start"
+              className="min-h-12 rounded-[50px] bg-blush px-8 font-semibold text-forest transition-colors hover:bg-white sm:col-span-2 sm:justify-self-start"
             >
               Demander un devis
             </button>

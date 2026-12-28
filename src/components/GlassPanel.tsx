@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from 'react'
 import { gsap, onMouse, reducedMotion } from '../lib/gsap'
-import { occasions } from '../site'
+import { events } from '../site'
+
+const occasions = events.map((e) => e.name)
 
 export default function GlassPanel() {
   const sectionRef = useRef<HTMLElement>(null)

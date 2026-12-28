@@ -13,9 +13,7 @@
     "@fontsource/elsie-swash-caps": "^6.0.0",
     "@fontsource/instrument-serif": "^6.0.0",
     "gsap": "^3.15.1",
-    "hls.js": "^1.7.5",
     "lucide-react": "^1.96.0",
-    "motion": "^12.43.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"
