@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+/*
+  Titre géant : dès que vous avez le fichier Dirtyline, déposez-le dans
+  public/Dirtyline-36daysoftype-2022.woff2 et décommentez ce bloc.
+  En attendant, Elsie Swash Caps prend le relais.
+
+@font-face {
+  font-family: 'Dirtyline36Daysoftype2022';
+  src: url('/Dirtyline-36daysoftype-2022.woff2') format('woff2');
+  font-display: swap;
+}
+*/
+
+@theme {
+  --font-sans: 'Manrope Variable', 'Manrope', sans-serif;
+  --font-serif: 'Instrument Serif', serif;
+  --font-dirtyline: 'Dirtyline36Daysoftype2022', 'Elsie Swash Caps', serif;
+  --animate-marquee: marquee 20s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background-color: black;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: black;
+    color: white;
+    font-family: var(--font-sans);
+  }
+
+  a,
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid white;
+    outline-offset: 3px;
+  }
+}
+
+.glass {
+  background-color: rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: blur(160px);
+  backdrop-filter: blur(160px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.5rem;
+}
+
+/* La taille suit aussi la hauteur : le titre tient toujours dans le panneau. */
+.panel-heading {
+  font-size: clamp(1.5rem, min(9vw, 5.6svh), 2.25rem);
+  line-height: 1.1;
+}
+@media (min-width: 768px) {
+  .panel-heading {
+    font-size: min(3.75rem, 7.5svh);
+  }
+}
+@media (min-width: 1024px) {
+  .panel-heading {
+    font-size: min(96px, 8vw, 10svh);
+    line-height: 0.965;
+  }
+}
+
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  color: white;
+  color-scheme: dark;
+  background-color: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 0.75rem;
+}
+.field option {
+  background-color: black;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
